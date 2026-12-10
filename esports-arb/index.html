@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esports arb desk</title>
+<meta name="claude:search" content="An arbitrage (sure bet) calculator and odds board for esports matches such as CS2, League of Legends, Dota 2 and Valorant. Enter odds from different bookmakers to see the combined book percentage, guaranteed profit and how to split stakes, with commission, rounding and favour-one-side options. A scanner board compares several bookmakers per match and flags arbitrage. Styled like a broadcast scoreboard in blue and orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool: a money calculator, exact and dense
+   IDEA a match broadcast scoreboard: two sides, their colours, a centre score
+   PICTURE the "book" bar: each outcome's implied % stacked against the 100% line, the gap is the profit; stakes drawn as a split bar
+   COLOUR white / night ink; side blue #2453ff, side orange #ff6a13, third teal #12a594; profit green, loss crimson
+   TYPE Chakra Petch (HUD lettering) + Inter
+   LAYOUT laptop: inputs left, live result right; board full width below. phone: title, result, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1015);--ink:light-dark(#0f1218,#eef1f6);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#dfe3ea,#262c37);--pan:light-dark(#f4f6fa,#151a22);--a:#2453ff;--b:#ff6a13;--c:#12a594;--win:light-dark(#08844c,#2fd88a);--loss:light-dark(#c8102e,#ff5c73);--band:light-dark(#1636c9,#0f2590)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.hud{font-family:"Chakra Petch",Inter,sans-serif;letter-spacing:-.01em;line-height:1.05}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;padding-bottom:24px}
+header h1{font-size:clamp(32px,5vw,48px);margin:0 0 6px;text-wrap:balance}
+header p{margin:0;max-width:62ch;color:#dfe6ff}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+nav a{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:6px;padding:8px 14px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:#ffffff22}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:20px}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:14px}
+.oc{display:grid;grid-template-columns:10px minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.7fr);gap:8px;align-items:end;margin-bottom:10px}
+.sw{width:10px;height:44px;border-radius:3px}
+.oc label{font-size:13px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:0 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--a);border-color:var(--a);color:#fff}
+.res{position:sticky;top:12px}
+.big{font-family:"Chakra Petch",Inter,sans-serif;font-size:clamp(48px,8vw,80px);font-weight:700;line-height:1;margin:4px 0 2px;white-space:nowrap}
+.big.win{color:var(--win)}.big.loss{color:var(--loss)}
+.sub{color:var(--mut);margin:0 0 18px}
+.bar{position:relative;height:56px;border-radius:8px;background:var(--line);display:flex;overflow:visible;margin:6px 0 26px}
+.bar span{height:100%;display:flex;align-items:center;padding-left:8px;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;transition:width .35s ease}
+.bar span:first-child{border-radius:8px 0 0 8px}
+.mark{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.mark b{position:absolute;top:100%;right:0;font-size:13px;font-weight:600;white-space:nowrap;padding-top:2px}
+.cap{font-size:14px;font-weight:600;margin:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:500}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.pos{color:var(--win)}.neg{color:var(--loss)}
+.scroll{overflow-x:auto}
+.copy{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--mut)}
+h2{font-size:32px;margin:0 0 6px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.card .top{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--pan);border-bottom:1px solid var(--line)}
+.card h3{margin:0;font-size:20px}
+[contenteditable]{border-radius:4px;outline-offset:2px;cursor:text}
+[contenteditable]:hover{background:color-mix(in srgb,var(--a) 10%,transparent)}
+.tag{font-size:13px;color:var(--mut)}
+.badge{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:20px;white-space:nowrap}
+.card table{font-size:14px}
+.card td.best{font-weight:700;color:var(--a)}
+.card .act{display:flex;gap:8px;padding:12px 14px;margin-top:auto;flex-wrap:wrap}
+.card input{min-height:36px;padding:4px 6px;width:4.2em;text-align:right;font-size:16px}
+.card input.bk{width:100%;min-width:5.5em;text-align:left}
+.card th,.card td{padding:6px 4px}
+.tool{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.tool .row{margin:0;flex:1 1 420px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.rules h3{font-size:20px;margin:0 0 6px}
+.rules p{margin:0}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--mut)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.bar span,.toast{transition:none}}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:14px}}
+@media(max-width:520px){.oc{grid-template-columns:10px minmax(0,1fr) minmax(0,1fr)}.oc .bkf{grid-column:2}.oc .cmf{grid-column:3}.sw{grid-row:span 2;height:100%}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Esports arb desk</h1>
+  <p>Find sure bets across bookmakers on CS2, League of Legends, Dota 2 and Valorant. Enter each book's best odds, and the desk shows the combined book, your locked-in profit and exactly what to stake where.</p>
+  <nav><a href="#calc">Calculator</a><a href="#board">Odds board</a><a href="#rules">Before you bet</a></nav>
+</div></header>
+
+<main>
+<section class="band" id="calc"><div class="wrap calc">
+  <form class="pan" id="f" autocomplete="off">
+    <div class="row">
+      <div><label for="match">Match</label><input id="match" value="Aurora vs Northwind"></div>
+      <div><label for="game">Game</label><select id="game"><option>CS2</option><option>League of Legends</option><option>Dota 2</option><option>Valorant</option><option>Rainbow Six</option><option>Other</option></select></div>
+    </div>
+    <div class="row" style="align-items:end;grid-template-columns:repeat(auto-fit,minmax(15.5em,1fr))">
+      <div><label>Odds format</label><div class="seg" id="fmt"><button type="button" data-v="dec" aria-pressed="true">Decimal</button><button type="button" data-v="us" aria-pressed="false">American</button><button type="button" data-v="frac" aria-pressed="false">Fraction</button></div></div>
+      <div><label>Outcomes</label><div class="seg" id="nway"><button type="button" data-v="2" aria-pressed="true">2-way</button><button type="button" data-v="3" aria-pressed="false">3-way</button></div></div>
+    </div>
+    <div id="ocs"></div>
+    <div class="row">
+      <div><label for="total">Total stake</label><input id="total" type="number" min="0" step="any" value="500" inputmode="decimal"></div>
+      <div><label for="cur">Currency</label><select id="cur"><option>$</option><option>€</option><option>£</option><option>₹</option><option>A$</option></select></div>
+      <div><label for="rnd">Round stakes to</label><select id="rnd"><option value="0.01">0.01</option><option value="1">1</option><option value="5" selected>5</option><option value="10">10</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="mode">Split</label><select id="mode"><option value="eq">Equal profit on every result</option></select></div>
+    </div>
+    <p class="note" id="fmthelp">Commission is the % an exchange takes from winnings (e.g. 2–5%). Leave 0 for normal bookmakers.</p>
+  </form>
+
+  <div class="res" aria-live="polite">
+    <p class="cap" id="verdict">Guaranteed profit</p>
+    <div class="big" id="big">–</div>
+    <p class="sub" id="bigsub"></p>
+    <p class="cap">Combined book (implied probability)</p>
+    <div class="bar" id="book"></div>
+    <p class="cap">Where your stake goes</p>
+    <div class="bar" id="split" style="margin-bottom:14px"></div>
+    <div class="scroll"><table id="tbl" class="stack"></table></div>
+    <div class="copy"><button class="btn" id="cp" type="button">Copy bet slip</button><button class="btn" id="save" type="button">Add to odds board</button><button class="btn" id="reset" type="button">Reset</button></div>
+  </div>
+</div></section>
+
+<section class="band" id="board" style="background:var(--pan);border-block:1px solid var(--line)"><div class="wrap">
+  <div class="tool">
+    <div><h2>Odds board</h2><p class="note" style="margin:0">Track several books per match. The best price per outcome is highlighted, and matches are sorted by margin.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="gf" aria-label="Filter by game" style="width:auto"><option value="">All games</option><option>CS2</option><option>League of Legends</option><option>Dota 2</option><option>Valorant</option><option>Rainbow Six</option><option>Other</option></select><button class="btn" id="onlyarb" type="button" aria-pressed="false">Arbs only</button><button class="btn pri" id="addm" type="button">New match</button></div>
+  </div>
+  <div class="board" id="cards"></div>
+  <p class="note" id="samp">The starting matches and books are sample data with made-up odds. Your edits are saved in this browser.</p>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+  <h2>Before you bet</h2>
+  <p class="note" style="margin:0 0 20px">An arb is only risk-free if every leg gets placed at the price you saw and every leg settles the same way.</p>
+  <div class="rules">
+    <div><h3>Odds move fast</h3><p>Esports lines shift with roster news and live maps. Place the harder-to-get or most likely-to-move leg first, then refresh the others before staking.</p></div>
+    <div><h3>Settlement rules differ</h3><p>Check how each book handles walkovers, remakes, substitutes and overtime. A void on one side and a loss on the other wipes out the profit.</p></div>
+    <div><h3>Palpable errors</h3><p>Margins above about 5% are usually a mistake, and books can void bets placed at an obviously wrong price. Treat them with suspicion.</p></div>
+    <div><h3>Accounts get limited</h3><p>Books restrict customers who only take arbs. Rounded stakes (the 5 or 10 option above) look more natural than 137.42.</p></div>
+    <div><h3>Max stakes</h3><p>Low-tier esports markets often cap stakes. Confirm each book accepts your full amount before you place the first leg.</p></div>
+    <div><h3>Play legally</h3><p>Only use bookmakers licensed where you live and only if you are of legal age. Set a budget and stick to it.</p></div>
+  </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Calculations run in your browser. Nothing here places bets or contacts bookmakers.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const COL=['var(--a)','var(--b)','var(--c)'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// ---- odds conversion
+function toDec(raw,fmt){
+  const s=String(raw).trim();if(!s)return NaN;
+  if(fmt==='us'){const n=parseFloat(s);if(!isFinite(n)||Math.abs(n)<100)return NaN;return n>0?1+n/100:1+100/-n}
+  if(fmt==='frac'){const m=s.match(/^(\d+(?:\.\d+)?)\s*[\/\-:]\s*(\d+(?:\.\d+)?)$/);if(m)return 1+(+m[1])/(+m[2]);const n=parseFloat(s);return isFinite(n)?1+n:NaN}
+  const n=parseFloat(s);return n>1?n:NaN}
+function fromDec(d,fmt){
+  if(!(d>1))return '';
+  if(fmt==='us'){return d>=2?'+'+Math.round((d-1)*100):String(Math.round(-100/(d-1)))}
+  if(fmt==='frac'){let best=[1,1],err=9;for(let q=1;q<=100;q++){const p=Math.round((d-1)*q);const e=Math.abs(p/q-(d-1));if(e<err-1e-9){err=e;best=[p,q]}if(e<1e-6)break}return best[0]+'/'+best[1]}
+  return (+d.toFixed(3)).toString()}
+
+// ---- state
+const DEF={match:'Aurora vs Northwind',game:'CS2',fmt:'dec',n:2,total:500,cur:'$',rnd:'5',mode:'eq',oc:[{name:'Aurora',book:'Book A',odds:2.18,com:0},{name:'Northwind',book:'Book C',odds:1.95,com:0},{name:'Draw',book:'Book B',odds:6,com:0}]};
+let S=Object.assign(structuredClone(DEF),store.get('arb.calc',{}));
+
+function renderInputs(){
+  $('#match').value=S.match;$('#game').value=S.game;$('#total').value=S.total;$('#cur').value=S.cur;$('#rnd').value=S.rnd;
+  for(const b of document.querySelectorAll('#fmt button'))b.setAttribute('aria-pressed',b.dataset.v===S.fmt);
+  for(const b of document.querySelectorAll('#nway button'))b.setAttribute('aria-pressed',+b.dataset.v===S.n);
+  $('#ocs').innerHTML=S.oc.slice(0,S.n).map((o,i)=>`<div class="oc">
+    <div class="sw" style="background:${COL[i]}"></div>
+    <div><label for="on${i}">Outcome ${i+1}</label><input id="on${i}" data-i="${i}" data-k="name" value="${esc(o.name)}"></div>
+    <div class="bkf"><label for="ob${i}">Bookmaker</label><input id="ob${i}" data-i="${i}" data-k="book" value="${esc(o.book)}"></div>
+    <div><label for="oo${i}">Odds</label><input id="oo${i}" data-i="${i}" data-k="odds" inputmode="decimal" value="${esc(fromDec(o.odds,S.fmt))}"></div>
+    <div class="cmf"><label for="oc${i}">Comm. %</label><input id="oc${i}" data-i="${i}" data-k="com" type="number" min="0" max="20" step="0.1" value="${o.com}"></div></div>`).join('');
+  $('#mode').innerHTML='<option value="eq">Equal profit on every result</option>'+S.oc.slice(0,S.n).map((o,i)=>`<option value="${i}">Win only if ${esc(o.name)} wins (others break even)</option>`).join('');
+  $('#mode').value=S.mode<S.n||S.mode==='eq'?String(S.mode):'eq';
+}
+
+function compute(){
+  const T=+S.total||0,step=+S.rnd,legs=S.oc.slice(0,S.n);
+  const eff=legs.map(o=>{const d=o.odds;return d>1?1+(d-1)*(1-(+o.com||0)/100):NaN});
+  if(eff.some(x=>!(x>1))||!(T>0))return null;
+  const inv=eff.map(e=>1/e),sum=inv.reduce((a,b)=>a+b,0);
+  let st;
+  if(S.mode==='eq')st=inv.map(v=>T*v/sum);
+  else{const k=+S.mode;st=eff.map((e,i)=>i===k?0:T/e);st[k]=T-st.reduce((a,b)=>a+b,0)}
+  const r=x=>Math.max(0,Math.round(x/step)*step);
+  st=st.map(r);
+  const staked=st.reduce((a,b)=>a+b,0);
+  const ret=st.map((s,i)=>s*eff[i]),pl=ret.map(x=>x-staked);
+  return {eff,inv,sum,st,staked,ret,pl,min:Math.min(...pl),max:Math.max(...pl)};
+}
+const money=(v,sign)=>{const a=Math.abs(v),s=a>=1000?a.toLocaleString(undefined,{maximumFractionDigits:0}):a.toFixed(2);return (v<0?'−':sign&&v>0?'+':'')+S.cur+s};
+
+function renderResult(){
+  store.set('arb.calc',S);
+  const R=compute(),legs=S.oc.slice(0,S.n),big=$('#big');
+  if(!R){big.textContent='–';big.className='big';$('#bigsub').textContent='Enter valid odds and a stake to see the split.';$('#book').innerHTML='';$('#split').innerHTML='';$('#tbl').innerHTML='';$('#verdict').textContent='Guaranteed profit';return}
+  const margin=(1-R.sum)*100,isArb=R.sum<1;
+  const minPct=R.min/R.staked*100;
+  $('#verdict').textContent=isArb?(S.mode==='eq'?'Guaranteed profit':'Worst case / best case'):'No arb: this loses money';
+  big.className='big '+(R.min>=0?'win':'loss');
+  big.textContent=S.mode==='eq'?(minPct>=0?'+':'−')+Math.abs(minPct).toFixed(2)+'%':money(R.min,true)+' / '+money(R.max,true);
+  big.style.fontSize=S.mode==='eq'?'':'clamp(32px,5vw,48px)';
+  $('#bigsub').textContent=`${money(R.min,true)} locked in on ${money(R.staked)} staked · book at ${(R.sum*100).toFixed(2)}% (${isArb?'under':'over'} 100% by ${Math.abs(margin).toFixed(2)} pts)`;
+  const scale=Math.max(R.sum,1)*100;
+  $('#book').innerHTML=R.inv.map((v,i)=>`<span style="width:${v*100/scale*100}%;background:${COL[i]}">${(v*100).toFixed(1)}%</span>`).join('')+`<i class="mark" style="left:calc(${100/scale*100}% - 1px)"><b>100%</b></i>`;
+  $('#split').innerHTML=R.st.map((s,i)=>`<span style="width:${R.staked?s/R.staked*100:0}%;background:${COL[i]}">${money(s)}</span>`).join('');
+  $('#tbl').innerHTML=`<thead><tr><th>Outcome</th><th>Book</th><th>Odds</th><th>Stake</th><th>Returns</th><th>Profit</th></tr></thead><tbody>`+
+    legs.map((o,i)=>`<tr><td data-l="Outcome"><span><span class="dot" style="background:${COL[i]}"></span>${esc(o.name)}</span></td><td data-l="Book">${esc(o.book)}</td><td data-l="Odds">${esc(fromDec(o.odds,S.fmt))}${+o.com?` <span class="note">(${(+R.eff[i].toFixed(3))} net)</span>`:''}</td><td data-l="Stake">${money(R.st[i])}</td><td data-l="Returns">${money(R.ret[i])}</td><td data-l="Profit" class="${R.pl[i]>=0?'pos':'neg'}">${money(R.pl[i],true)}</td></tr>`).join('')+'</tbody>';
+}
+
+function bindForm(){
+  const f=$('#f');
+  f.addEventListener('submit',e=>e.preventDefault());
+  f.addEventListener('input',e=>{
+    const t=e.target,i=t.dataset.i;
+    if(i!==undefined){const o=S.oc[+i],k=t.dataset.k;
+      if(k==='odds')o.odds=toDec(t.value,S.fmt);else if(k==='com')o.com=+t.value||0;else o[k]=t.value;
+      if(k==='name'){const m=$('#mode'),v=m.value;renderMode();m.value=v}}
+    else if(t.id==='match')S.match=t.value;else if(t.id==='total')S.total=+t.value;
+    renderResult()});
+  f.addEventListener('change',e=>{const t=e.target;
+    if(t.id==='game')S.game=t.value;if(t.id==='cur')S.cur=t.value;if(t.id==='rnd')S.rnd=t.value;if(t.id==='mode')S.mode=t.value==='eq'?'eq':+t.value;
+    renderResult()});
+  $('#fmt').addEventListener('click',e=>{const v=e.target.dataset?.v;if(!v)return;S.fmt=v;renderInputs();renderResult()});
+  $('#nway').addEventListener('click',e=>{const v=e.target.dataset?.v;if(!v)return;S.n=+v;if(S.mode!=='eq'&&S.mode>=S.n)S.mode='eq';renderInputs();renderResult()});
+  $('#reset').addEventListener('click',()=>{S=structuredClone(DEF);renderInputs();renderResult()});
+  $('#cp').addEventListener('click',async()=>{const R=compute();if(!R)return toast('Nothing to copy yet');
+    const txt=`${S.match} (${S.game})\n`+S.oc.slice(0,S.n).map((o,i)=>`${o.name} @ ${fromDec(o.odds,S.fmt)} on ${o.book}: stake ${money(R.st[i])} → returns ${money(R.ret[i])}`).join('\n')+`\nTotal ${money(R.staked)} · profit ${money(R.min,true)} (${(R.min/R.staked*100).toFixed(2)}%)`;
+    try{await navigator.clipboard.writeText(txt);toast('Bet slip copied')}catch(e){toast('Copy was blocked by the browser')}});
+  $('#save').addEventListener('click',()=>{const legs=S.oc.slice(0,S.n);
+    const bks=[...new Set(legs.map(o=>o.book||'Book'))];
+    B.unshift({id:Date.now(),game:S.game,event:S.match,outs:legs.map(o=>o.name),books:bks.map(b=>({name:b,odds:legs.map(o=>(o.book||'Book')===b&&o.odds>1?o.odds:null)}))});
+    saveB();renderBoard();toast('Added to the odds board');location.hash='board'});
+}
+function renderMode(){const v=$('#mode').value;$('#mode').innerHTML='<option value="eq">Equal profit on every result</option>'+S.oc.slice(0,S.n).map((o,i)=>`<option value="${i}">Win only if ${esc(o.name)} wins (others break even)</option>`).join('');$('#mode').value=v}
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+
+// ---- odds board
+const SAMPLE=[
+ {id:1,game:'CS2',event:'Aurora vs Northwind',outs:['Aurora','Northwind'],books:[{name:'Book A',odds:[2.18,1.70]},{name:'Book B',odds:[2.05,1.80]},{name:'Book C',odds:[2.10,1.95]}]},
+ {id:2,game:'League of Legends',event:'Red Kites vs Blue Harbor',outs:['Red Kites','Blue Harbor'],books:[{name:'Book A',odds:[1.55,2.45]},{name:'Book B',odds:[1.62,2.30]},{name:'Book D',odds:[1.50,2.62]}]},
+ {id:3,game:'Dota 2',event:'Tundra Owls vs Ember Five',outs:['Tundra Owls','Ember Five'],books:[{name:'Book B',odds:[1.40,2.85]},{name:'Book C',odds:[1.36,3.10]},{name:'Book D',odds:[1.45,2.75]}]},
+ {id:4,game:'Valorant',event:'Static vs Lowlight',outs:['Static','Lowlight'],books:[{name:'Book A',odds:[1.88,1.92]},{name:'Book C',odds:[1.83,1.97]}]},
+ {id:5,game:'CS2',event:'Map 1: Vortex vs Granite (incl. OT draw)',outs:['Vortex','Draw','Granite'],books:[{name:'Book A',odds:[2.30,8.5,1.95]},{name:'Book B',odds:[2.42,9.0,1.85]},{name:'Book D',odds:[2.25,11.0,1.90]}]}
+];
+let B=store.get('arb.board',null)||structuredClone(SAMPLE);
+let onlyArb=false;
+const saveB=()=>store.set('arb.board',B);
+function best(m){return m.outs.map((_,i)=>{let bv=0,bb='';for(const b of m.books){const v=b.odds[i];if(v>bv){bv=v;bb=b.name}}return{v:bv,b:bb}})}
+function edge(m){const bs=best(m);if(bs.some(x=>!(x.v>1)))return null;return 1-bs.reduce((a,x)=>a+1/x.v,0)}
+function renderBoard(){
+  const g=$('#gf').value;
+  let list=B.filter(m=>!g||m.game===g).map(m=>({m,e:edge(m)}));
+  if(onlyArb)list=list.filter(x=>x.e>0);
+  list.sort((a,b)=>(b.e??-9)-(a.e??-9));
+  $('#cards').innerHTML=list.length?list.map(({m,e})=>{const bs=best(m);
+    return `<article class="card" data-id="${m.id}">
+    <div class="top"><div><div class="tag">${esc(m.game)}</div><h3 contenteditable="plaintext-only" spellcheck="false" data-ed="event" title="Click to rename">${esc(m.event)}</h3></div>
+    <div style="text-align:right"><div class="badge ${e>0?'pos':'neg'}">${e==null?'–':(e>0?'+':'−')+Math.abs(e*100).toFixed(2)+'%'}</div><div class="tag">${e>0?'arb':'no arb'}</div></div></div>
+    <div class="scroll"><table><thead><tr><th>Book</th>${m.outs.map((o,i)=>`<th><span class="dot" style="background:${COL[i]}"></span><span contenteditable="plaintext-only" spellcheck="false" data-ed="out" data-oi="${i}" title="Click to rename">${esc(o)}</span></th>`).join('')}<th></th></tr></thead><tbody>
+    ${m.books.map((b,bi)=>`<tr><td><input class="bk" data-bi="${bi}" data-k="name" value="${esc(b.name)}" aria-label="Bookmaker name"></td>${m.outs.map((_,i)=>`<td class="${bs[i].b===b.name&&b.odds[i]===bs[i].v?'best':''}"><input data-bi="${bi}" data-oi="${i}" inputmode="decimal" value="${b.odds[i]??''}" aria-label="${esc(b.name)} odds for ${esc(m.outs[i])}"></td>`).join('')}<td><button class="btn" data-act="delb" data-bi="${bi}" aria-label="Remove ${esc(b.name)}" style="min-height:36px;padding:0 10px">×</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="act"><button class="btn pri" data-act="load" type="button">Open in calculator</button><button class="btn" data-act="addb" type="button">Add book</button><button class="btn" data-act="del" type="button">Delete match</button></div></article>`}).join('')
+    :`<div class="empty">${B.length?'No matches fit this filter.':'No matches yet. Add one with New match, or from the calculator.'}</div>`;
+  $('#onlyarb').setAttribute('aria-pressed',onlyArb);$('#onlyarb').textContent=onlyArb?'Showing arbs only':'Arbs only';
+}
+$('#cards').addEventListener('change',e=>{const t=e.target,c=t.closest('.card');if(!c)return;const m=B.find(x=>x.id==c.dataset.id),bi=t.dataset.bi;
+  if(t.dataset.k==='name')m.books[bi].name=t.value.trim()||'Book';
+  else if(t.dataset.oi!==undefined){const v=parseFloat(t.value);m.books[bi].odds[+t.dataset.oi]=v>1?v:null}
+  saveB();renderBoard()});
+$('#cards').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const c=t.closest('.card'),m=B.find(x=>x.id==c.dataset.id),a=t.dataset.act;
+  if(a==='del'){const i=B.indexOf(m),old=B.splice(i,1)[0];saveB();renderBoard();undo(()=>{B.splice(i,0,old)},'Match deleted')}
+  if(a==='addb'){m.books.push({name:'Book '+String.fromCharCode(65+m.books.length),odds:m.outs.map(()=>null)});saveB();renderBoard()}
+  if(a==='delb'){m.books.splice(+t.dataset.bi,1);saveB();renderBoard()}
+  if(a==='load'){const bs=best(m);S.match=m.event;S.game=m.game;S.n=Math.min(3,m.outs.length);S.mode='eq';
+    S.oc=[0,1,2].map(i=>({name:m.outs[i]??'Outcome '+(i+1),book:bs[i]?.b||'',odds:bs[i]?.v||NaN,com:0}));
+    renderInputs();renderResult();location.hash='calc'}});
+let ut;function undo(fn,msg){const t=$('#toast');t.innerHTML=esc(msg)+' · <u style="cursor:pointer;pointer-events:auto" id="ud">Undo</u>';t.classList.add('on');t.style.pointerEvents='auto';
+  $('#ud').onclick=()=>{fn();saveB();renderBoard();t.classList.remove('on')};clearTimeout(ut);ut=setTimeout(()=>{t.classList.remove('on');t.style.pointerEvents='none'},5000)}
+$('#cards').addEventListener('focusout',e=>{const t=e.target;if(!t.dataset?.ed)return;const c=t.closest('.card'),m=B.find(x=>x.id==c.dataset.id),v=t.textContent.trim();if(!v){renderBoard();return}
+  if(t.dataset.ed==='event')m.event=v;else m.outs[+t.dataset.oi]=v;saveB()});
+$('#cards').addEventListener('keydown',e=>{if(e.target.dataset?.ed&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('#gf').addEventListener('change',renderBoard);
+$('#onlyarb').addEventListener('click',()=>{onlyArb=!onlyArb;renderBoard()});
+$('#addm').addEventListener('click',()=>{const g=$('#gf').value||'CS2';B.unshift({id:Date.now(),game:g,event:'Team 1 vs Team 2',outs:['Team 1','Team 2'],books:[{name:'Book A',odds:[null,null]},{name:'Book B',odds:[null,null]}]});saveB();renderBoard();
+  const first=document.querySelector('#cards .card input');first?.focus()});
+
+renderInputs();bindForm();renderResult();renderBoard();
+}
+</script>
+</body>
+</html>
