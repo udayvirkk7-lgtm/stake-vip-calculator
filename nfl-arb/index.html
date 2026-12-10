@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Esports arb desk</title>
-<meta name="claude:search" content="An arbitrage (sure bet) calculator and odds board for esports matches such as CS2, League of Legends, Dota 2 and Valorant. Enter odds from different bookmakers to see the combined book percentage, guaranteed profit and how to split stakes, with commission, rounding and favour-one-side options. A scanner board compares several bookmakers per match and flags arbitrage. Styled like a broadcast scoreboard in blue and orange.">
+<title>NFL arb desk</title>
+<meta name="claude:search" content="An arbitrage (sure bet) calculator and odds board for NFL games across moneyline, spread, totals, regulation 3-way and player prop markets. Enter odds from different bookmakers to see the combined book percentage, guaranteed profit and how to split stakes, with commission, rounding and favour-one-side options. A scanner board compares several bookmakers per match and flags arbitrage. Styled like a broadcast scoreboard in blue and orange.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -75,7 +75,7 @@ h2{font-size:32px;margin:0 0 6px}
 .card table{font-size:14px}
 .card td.best{font-weight:700;color:var(--a)}
 .card .act{display:flex;gap:8px;padding:12px 14px;margin-top:auto;flex-wrap:wrap}
-.card input{min-height:36px;padding:4px 6px;width:4.2em;text-align:right;font-size:16px}
+.card input{min-height:36px;padding:4px 6px;width:4.6em;text-align:right;font-size:16px}
 .card input.bk{width:100%;min-width:5.5em;text-align:left}
 .card th,.card td{padding:6px 4px}
 .tool{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
@@ -95,8 +95,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>Esports arb desk</h1>
-  <p>Find sure bets across bookmakers on CS2, League of Legends, Dota 2 and Valorant. Enter each book's best odds, and the desk shows the combined book, your locked-in profit and exactly what to stake where.</p>
+  <h1>NFL arb desk</h1>
+  <p>Find sure bets on NFL games by pairing the best prices across your sportsbooks. Enter each book's odds, and the desk shows the combined book, your locked-in profit and exactly what to stake where.</p>
   <nav><a href="#calc">Calculator</a><a href="#board">Odds board</a><a href="#rules">Before you bet</a></nav>
 </div></header>
 
@@ -104,8 +104,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 <section class="band" id="calc"><div class="wrap calc">
   <form class="pan" id="f" autocomplete="off">
     <div class="row">
-      <div><label for="match">Match</label><input id="match" value="Aurora vs Northwind"></div>
-      <div><label for="game">Game</label><select id="game"><option>CS2</option><option>League of Legends</option><option>Dota 2</option><option>Valorant</option><option>Rainbow Six</option><option>Other</option></select></div>
+      <div><label for="match">Game</label><input id="match" value="Bills @ Chiefs"></div>
+      <div><label for="game">Market</label><select id="game"><option>Moneyline</option><option>Spread</option><option>Total points</option><option>3-way (reg. time)</option><option>Player prop</option><option>Other</option></select></div>
     </div>
     <div class="row" style="align-items:end;grid-template-columns:repeat(auto-fit,minmax(15.5em,1fr))">
       <div><label>Odds format</label><div class="seg" id="fmt"><button type="button" data-v="dec" aria-pressed="true">Decimal</button><button type="button" data-v="us" aria-pressed="false">American</button><button type="button" data-v="frac" aria-pressed="false">Fraction</button></div></div>
@@ -115,7 +115,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
     <div class="row">
       <div><label for="total">Total stake</label><input id="total" type="number" min="0" step="any" value="500" inputmode="decimal"></div>
       <div><label for="cur">Currency</label><select id="cur"><option>$</option><option>€</option><option>£</option><option>₹</option><option>A$</option></select></div>
-      <div><label for="rnd">Round stakes to</label><select id="rnd"><option value="0.01">0.01</option><option value="1">1</option><option value="5" selected>5</option><option value="10">10</option></select></div>
+      <div><label for="rnd">Round stakes to</label><select id="rnd"><option value="0.01">0.01</option><option value="1">1</option><option value="5" selected>5</option><option value="25">25</option><option value="10">10</option></select></div>
     </div>
     <div class="row">
       <div><label for="mode">Split</label><select id="mode"><option value="eq">Equal profit on every result</option></select></div>
@@ -138,22 +138,22 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 
 <section class="band" id="board" style="background:var(--pan);border-block:1px solid var(--line)"><div class="wrap">
   <div class="tool">
-    <div><h2>Odds board</h2><p class="note" style="margin:0">Track several books per match. The best price per outcome is highlighted, and matches are sorted by margin.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="gf" aria-label="Filter by game" style="width:auto"><option value="">All games</option><option>CS2</option><option>League of Legends</option><option>Dota 2</option><option>Valorant</option><option>Rainbow Six</option><option>Other</option></select><button class="btn" id="onlyarb" type="button" aria-pressed="false">Arbs only</button><button class="btn pri" id="addm" type="button">New match</button></div>
+    <div><h2>Odds board</h2><p class="note" style="margin:0">Track several books per game and market. The best price per side is highlighted, and the best margins come first.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="gf" aria-label="Filter by market" style="width:auto"><option value="">All markets</option><option>Moneyline</option><option>Spread</option><option>Total points</option><option>3-way (reg. time)</option><option>Player prop</option><option>Other</option></select><button class="btn" id="onlyarb" type="button" aria-pressed="false">Arbs only</button><button class="btn pri" id="addm" type="button">New game</button></div>
   </div>
   <div class="board" id="cards"></div>
-  <p class="note" id="samp">The starting matches and books are sample data with made-up odds. Your edits are saved in this browser.</p>
+  <p class="note" id="samp">The starting games and books are sample data with made-up odds. Your edits are saved in this browser.</p>
 </div></section>
 
 <section class="band" id="rules"><div class="wrap">
   <h2>Before you bet</h2>
   <p class="note" style="margin:0 0 20px">An arb is only risk-free if every leg gets placed at the price you saw and every leg settles the same way.</p>
   <div class="rules">
-    <div><h3>Odds move fast</h3><p>Esports lines shift with roster news and live maps. Place the harder-to-get or most likely-to-move leg first, then refresh the others before staking.</p></div>
-    <div><h3>Settlement rules differ</h3><p>Check how each book handles walkovers, remakes, substitutes and overtime. A void on one side and a loss on the other wipes out the profit.</p></div>
+    <div><h3>Odds move fast</h3><p>NFL lines jump on injury reports, inactives (about 90 minutes before kickoff) and weather. Place the leg most likely to move first, then refresh the others.</p></div>
+    <div><h3>Match the exact market</h3><p>A spread or total only arbs at the same number: Chiefs −3 with Bills +3, not +2.5. Moneylines include overtime; a 3-way regulation line needs the tie leg. Player props may void if the player is inactive.</p></div>
     <div><h3>Palpable errors</h3><p>Margins above about 5% are usually a mistake, and books can void bets placed at an obviously wrong price. Treat them with suspicion.</p></div>
-    <div><h3>Accounts get limited</h3><p>Books restrict customers who only take arbs. Rounded stakes (the 5 or 10 option above) look more natural than 137.42.</p></div>
-    <div><h3>Max stakes</h3><p>Low-tier esports markets often cap stakes. Confirm each book accepts your full amount before you place the first leg.</p></div>
+    <div><h3>Accounts get limited</h3><p>US sportsbooks restrict customers who only take arbs. Rounded stakes (the 5 or 10 option above) look more natural than 137.42.</p></div>
+    <div><h3>Max stakes</h3><p>Props and alternate lines often have low limits. Confirm each book accepts your full amount before you place the first leg.</p></div>
     <div><h3>Play legally</h3><p>Only use bookmakers licensed where you live and only if you are of legal age. Set a budget and stick to it.</p></div>
   </div>
 </div></section>
@@ -181,8 +181,8 @@ function fromDec(d,fmt){
   return (+d.toFixed(3)).toString()}
 
 // ---- state
-const DEF={match:'Aurora vs Northwind',game:'CS2',fmt:'dec',n:2,total:500,cur:'$',rnd:'5',mode:'eq',oc:[{name:'Aurora',book:'Book A',odds:2.18,com:0},{name:'Northwind',book:'Book C',odds:1.95,com:0},{name:'Draw',book:'Book B',odds:6,com:0}]};
-let S=Object.assign(structuredClone(DEF),store.get('arb.calc',{}));
+const DEF={match:'Bills @ Chiefs',game:'Moneyline',fmt:'us',n:2,total:500,cur:'$',rnd:'5',mode:'eq',oc:[{name:'Bills',book:'Book A',odds:2.18,com:0},{name:'Chiefs',book:'Book C',odds:1.95,com:0},{name:'Tie',book:'Book B',odds:6,com:0}]};
+let S=Object.assign(structuredClone(DEF),store.get('nfl.calc',{}));
 
 function renderInputs(){
   $('#match').value=S.match;$('#game').value=S.game;$('#total').value=S.total;$('#cur').value=S.cur;$('#rnd').value=S.rnd;
@@ -215,7 +215,7 @@ function compute(){
 const money=(v,sign)=>{const a=Math.abs(v),s=a>=1000?a.toLocaleString(undefined,{maximumFractionDigits:0}):a.toFixed(2);return (v<0?'−':sign&&v>0?'+':'')+S.cur+s};
 
 function renderResult(){
-  store.set('arb.calc',S);
+  store.set('nfl.calc',S);
   const R=compute(),legs=S.oc.slice(0,S.n),big=$('#big');
   if(!R){big.textContent='–';big.className='big';$('#bigsub').textContent='Enter valid odds and a stake to see the split.';$('#book').innerHTML='';$('#split').innerHTML='';$('#tbl').innerHTML='';$('#verdict').textContent='Guaranteed profit';return}
   const margin=(1-R.sum)*100,isArb=R.sum<1;
@@ -245,7 +245,7 @@ function bindForm(){
   f.addEventListener('change',e=>{const t=e.target;
     if(t.id==='game')S.game=t.value;if(t.id==='cur')S.cur=t.value;if(t.id==='rnd')S.rnd=t.value;if(t.id==='mode')S.mode=t.value==='eq'?'eq':+t.value;
     renderResult()});
-  $('#fmt').addEventListener('click',e=>{const v=e.target.dataset?.v;if(!v)return;S.fmt=v;renderInputs();renderResult()});
+  $('#fmt').addEventListener('click',e=>{const v=e.target.dataset?.v;if(!v)return;S.fmt=v;renderInputs();renderResult();renderBoard()});
   $('#nway').addEventListener('click',e=>{const v=e.target.dataset?.v;if(!v)return;S.n=+v;if(S.mode!=='eq'&&S.mode>=S.n)S.mode='eq';renderInputs();renderResult()});
   $('#reset').addEventListener('click',()=>{S=structuredClone(DEF);renderInputs();renderResult()});
   $('#cp').addEventListener('click',async()=>{const R=compute();if(!R)return toast('Nothing to copy yet');
@@ -262,15 +262,15 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 
 // ---- odds board
 const SAMPLE=[
- {id:1,game:'CS2',event:'Aurora vs Northwind',outs:['Aurora','Northwind'],books:[{name:'Book A',odds:[2.18,1.70]},{name:'Book B',odds:[2.05,1.80]},{name:'Book C',odds:[2.10,1.95]}]},
- {id:2,game:'League of Legends',event:'Red Kites vs Blue Harbor',outs:['Red Kites','Blue Harbor'],books:[{name:'Book A',odds:[1.55,2.45]},{name:'Book B',odds:[1.62,2.30]},{name:'Book D',odds:[1.50,2.62]}]},
- {id:3,game:'Dota 2',event:'Tundra Owls vs Ember Five',outs:['Tundra Owls','Ember Five'],books:[{name:'Book B',odds:[1.40,2.85]},{name:'Book C',odds:[1.36,3.10]},{name:'Book D',odds:[1.45,2.75]}]},
- {id:4,game:'Valorant',event:'Static vs Lowlight',outs:['Static','Lowlight'],books:[{name:'Book A',odds:[1.88,1.92]},{name:'Book C',odds:[1.83,1.97]}]},
- {id:5,game:'CS2',event:'Map 1: Vortex vs Granite (incl. OT draw)',outs:['Vortex','Draw','Granite'],books:[{name:'Book A',odds:[2.30,8.5,1.95]},{name:'Book B',odds:[2.42,9.0,1.85]},{name:'Book D',odds:[2.25,11.0,1.90]}]}
+ {id:1,game:'Moneyline',event:'Bills @ Chiefs',outs:['Bills','Chiefs'],books:[{name:'Book A',odds:[2.18,1.70]},{name:'Book B',odds:[2.05,1.80]},{name:'Book C',odds:[2.10,1.95]}]},
+ {id:2,game:'Spread',event:'Eagles −3.5 / Cowboys +3.5',outs:['Eagles −3.5','Cowboys +3.5'],books:[{name:'Book A',odds:[1.91,1.91]},{name:'Book B',odds:[2.08,1.80]},{name:'Book D',odds:[1.83,2.00]}]},
+ {id:3,game:'Total points',event:'Ravens @ Bengals O/U 48.5',outs:['Over 48.5','Under 48.5'],books:[{name:'Book B',odds:[1.87,1.95]},{name:'Book C',odds:[1.95,1.87]},{name:'Book D',odds:[1.91,1.91]}]},
+ {id:4,game:'Player prop',event:'QB passing yards O/U 262.5',outs:['Over','Under'],books:[{name:'Book A',odds:[1.83,1.97]},{name:'Book C',odds:[1.88,1.92]}]},
+ {id:5,game:'3-way (reg. time)',event:'49ers @ Seahawks, regulation',outs:['49ers','Tie','Seahawks'],books:[{name:'Book A',odds:[1.80,21,2.20]},{name:'Book B',odds:[1.95,26,2.05]},{name:'Book D',odds:[1.85,34,2.15]}]}
 ];
-let B=store.get('arb.board',null)||structuredClone(SAMPLE);
+let B=store.get('nfl.board',null)||structuredClone(SAMPLE);
 let onlyArb=false;
-const saveB=()=>store.set('arb.board',B);
+const saveB=()=>store.set('nfl.board',B);
 function best(m){return m.outs.map((_,i)=>{let bv=0,bb='';for(const b of m.books){const v=b.odds[i];if(v>bv){bv=v;bb=b.name}}return{v:bv,b:bb}})}
 function edge(m){const bs=best(m);if(bs.some(x=>!(x.v>1)))return null;return 1-bs.reduce((a,x)=>a+1/x.v,0)}
 function renderBoard(){
@@ -283,18 +283,18 @@ function renderBoard(){
     <div class="top"><div><div class="tag">${esc(m.game)}</div><h3 contenteditable="plaintext-only" spellcheck="false" data-ed="event" title="Click to rename">${esc(m.event)}</h3></div>
     <div style="text-align:right"><div class="badge ${e>0?'pos':'neg'}">${e==null?'–':(e>0?'+':'−')+Math.abs(e*100).toFixed(2)+'%'}</div><div class="tag">${e>0?'arb':'no arb'}</div></div></div>
     <div class="scroll"><table><thead><tr><th>Book</th>${m.outs.map((o,i)=>`<th><span class="dot" style="background:${COL[i]}"></span><span contenteditable="plaintext-only" spellcheck="false" data-ed="out" data-oi="${i}" title="Click to rename">${esc(o)}</span></th>`).join('')}<th></th></tr></thead><tbody>
-    ${m.books.map((b,bi)=>`<tr><td><input class="bk" data-bi="${bi}" data-k="name" value="${esc(b.name)}" aria-label="Bookmaker name"></td>${m.outs.map((_,i)=>`<td class="${bs[i].b===b.name&&b.odds[i]===bs[i].v?'best':''}"><input data-bi="${bi}" data-oi="${i}" inputmode="decimal" value="${b.odds[i]??''}" aria-label="${esc(b.name)} odds for ${esc(m.outs[i])}"></td>`).join('')}<td><button class="btn" data-act="delb" data-bi="${bi}" aria-label="Remove ${esc(b.name)}" style="min-height:36px;padding:0 10px">×</button></td></tr>`).join('')}
+    ${m.books.map((b,bi)=>`<tr><td><input class="bk" data-bi="${bi}" data-k="name" value="${esc(b.name)}" aria-label="Bookmaker name"></td>${m.outs.map((_,i)=>`<td class="${bs[i].b===b.name&&b.odds[i]===bs[i].v?'best':''}"><input data-bi="${bi}" data-oi="${i}" value="${esc(b.odds[i]?fromDec(b.odds[i],S.fmt):'')}" aria-label="${esc(b.name)} odds for ${esc(m.outs[i])}"></td>`).join('')}<td><button class="btn" data-act="delb" data-bi="${bi}" aria-label="Remove ${esc(b.name)}" style="min-height:36px;padding:0 10px">×</button></td></tr>`).join('')}
     </tbody></table></div>
-    <div class="act"><button class="btn pri" data-act="load" type="button">Open in calculator</button><button class="btn" data-act="addb" type="button">Add book</button><button class="btn" data-act="del" type="button">Delete match</button></div></article>`}).join('')
-    :`<div class="empty">${B.length?'No matches fit this filter.':'No matches yet. Add one with New match, or from the calculator.'}</div>`;
+    <div class="act"><button class="btn pri" data-act="load" type="button">Open in calculator</button><button class="btn" data-act="addb" type="button">Add book</button><button class="btn" data-act="del" type="button">Delete game</button></div></article>`}).join('')
+    :`<div class="empty">${B.length?'No games fit this filter.':'No games yet. Add one with New game, or from the calculator.'}</div>`;
   $('#onlyarb').setAttribute('aria-pressed',onlyArb);$('#onlyarb').textContent=onlyArb?'Showing arbs only':'Arbs only';
 }
 $('#cards').addEventListener('change',e=>{const t=e.target,c=t.closest('.card');if(!c)return;const m=B.find(x=>x.id==c.dataset.id),bi=t.dataset.bi;
   if(t.dataset.k==='name')m.books[bi].name=t.value.trim()||'Book';
-  else if(t.dataset.oi!==undefined){const v=parseFloat(t.value);m.books[bi].odds[+t.dataset.oi]=v>1?v:null}
+  else if(t.dataset.oi!==undefined){const v=toDec(t.value,S.fmt);m.books[bi].odds[+t.dataset.oi]=v>1?v:null}
   saveB();renderBoard()});
 $('#cards').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const c=t.closest('.card'),m=B.find(x=>x.id==c.dataset.id),a=t.dataset.act;
-  if(a==='del'){const i=B.indexOf(m),old=B.splice(i,1)[0];saveB();renderBoard();undo(()=>{B.splice(i,0,old)},'Match deleted')}
+  if(a==='del'){const i=B.indexOf(m),old=B.splice(i,1)[0];saveB();renderBoard();undo(()=>{B.splice(i,0,old)},'Game deleted')}
   if(a==='addb'){m.books.push({name:'Book '+String.fromCharCode(65+m.books.length),odds:m.outs.map(()=>null)});saveB();renderBoard()}
   if(a==='delb'){m.books.splice(+t.dataset.bi,1);saveB();renderBoard()}
   if(a==='load'){const bs=best(m);S.match=m.event;S.game=m.game;S.n=Math.min(3,m.outs.length);S.mode='eq';
@@ -307,7 +307,7 @@ $('#cards').addEventListener('focusout',e=>{const t=e.target;if(!t.dataset?.ed)r
 $('#cards').addEventListener('keydown',e=>{if(e.target.dataset?.ed&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('#gf').addEventListener('change',renderBoard);
 $('#onlyarb').addEventListener('click',()=>{onlyArb=!onlyArb;renderBoard()});
-$('#addm').addEventListener('click',()=>{const g=$('#gf').value||'CS2';B.unshift({id:Date.now(),game:g,event:'Team 1 vs Team 2',outs:['Team 1','Team 2'],books:[{name:'Book A',odds:[null,null]},{name:'Book B',odds:[null,null]}]});saveB();renderBoard();
+$('#addm').addEventListener('click',()=>{const g=$('#gf').value||'Moneyline';B.unshift({id:Date.now(),game:g,event:'Away @ Home',outs:['Away','Home'],books:[{name:'Book A',odds:[null,null]},{name:'Book B',odds:[null,null]}]});saveB();renderBoard();
   const first=document.querySelector('#cards .card input');first?.focus()});
 
 renderInputs();bindForm();renderResult();renderBoard();
